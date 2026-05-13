@@ -1,0 +1,72 @@
+<mxfile host="65bd71144e">
+    <diagram name="kind-nodeport-extra-port-mappings" id="kind-nodeport-extra-port-mappings">
+        <mxGraphModel dx="552" dy="377" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="780" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="title" value="kind での NodePort と extraPortMappings（service-nodeport と export-mapping の組み合わせ）" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontSize=14;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="1000" height="32" as="geometry"/>
+                </mxCell>
+                <mxCell id="hostLane" value="開発ホスト（例: macOS）" style="swimlane;startSize=28;fillColor=#fff2cc;strokeColor=#d6b656;html=1;whiteSpace=wrap;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="60" width="920" height="90" as="geometry"/>
+                </mxCell>
+                <mxCell id="client" value="ブラウザ / curl&#10;127.0.0.1:30599" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1" parent="hostLane" vertex="1">
+                    <mxGeometry x="40" y="44" width="200" height="36" as="geometry"/>
+                </mxCell>
+                <mxCell id="hostNote" value="※ ホストは kind ノードの「内側の NodePort」に直接届かない。Docker がポートを公開する必要がある。" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;fontColor=#333333;" parent="hostLane" vertex="1">
+                    <mxGeometry x="320" y="44" width="640" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="manifestLane" value="マニフェストとの対応（両方そろうとホスト 30599 → Pod 8080）" style="swimlane;startSize=32;fillColor=#f5f5f5;strokeColor=#666666;html=1;whiteSpace=wrap;fontStyle=1" vertex="1" parent="1">
+                    <mxGeometry x="40" y="160" width="1000" height="140" as="geometry"/>
+                </mxCell>
+                <mxCell id="mfExport" value="export-mapping.yaml&#10;kind Cluster（クラスタ作成時の設定）&#10;extraPortMappings: 30599 をホスト 127.0.0.1 に公開" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontStyle=1;align=left;spacingLeft=8;" vertex="1" parent="manifestLane">
+                    <mxGeometry x="200" y="40" width="272" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="mfService" value="service-nodeport.yaml&#10;Service hello-server-external（type: NodePort）&#10;nodePort 30599 / port 8080 / selector app=hello-server" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;align=left;spacingLeft=8;" vertex="1" parent="manifestLane">
+                    <mxGeometry x="520" y="40" width="448" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="dockerBoundary" value="kind のノード = Docker 上の 1 コンテナ（例: control-plane）&#10;・ノードのネットワーク名前空間で listen&#10;・その中で kube-proxy / Pod が動く" style="swimlane;startSize=80;fillColor=#e8f4fc;strokeColor=#6c8ebf;html=1;whiteSpace=wrap;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="40" y="320" width="1000" height="380" as="geometry"/>
+                </mxCell>
+                <mxCell id="nodePort" value="NodePort 30599&#10;（ノード IP 上の公開ポート）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontStyle=1" parent="dockerBoundary" vertex="1">
+                    <mxGeometry x="40" y="110" width="220" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="kproxy" value="kube-proxy&#10;iptables / ipvs 等で転送" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" parent="dockerBoundary" vertex="1">
+                    <mxGeometry x="340" y="110" width="200" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="svc" value="Service（type: NodePort）&#10;hello-server-external&#10;port 8080 / nodePort 30599" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1" parent="dockerBoundary" vertex="1">
+                    <mxGeometry x="620" y="110" width="260" height="72" as="geometry"/>
+                </mxCell>
+                <mxCell id="pod" value="Pod（app=hello-server）&#10;targetPort 8080 で listen" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1" parent="dockerBoundary" vertex="1">
+                    <mxGeometry x="400" y="260" width="220" height="56" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" value="流入" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=classic;strokeColor=#6c8ebf;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="dockerBoundary" source="nodePort" target="kproxy" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" value="Service 経由" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=classic;strokeColor=#82b366;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="dockerBoundary" source="kproxy" target="svc" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" value="Endpoints → Pod" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=classic;strokeColor=#82b366;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="dockerBoundary" source="svc" target="pod" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-mapping" value="extraPortMappings（Docker 公開）&#10;hostPort → containerPort 30599" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=2;endArrow=classic;strokeColor=#b85450;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.15;entryY=0;entryDx=0;entryDy=0;" parent="1" source="client" target="nodePort" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-mf-export" value="番号を一致" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=open;dashed=1;dashPattern=8 4;strokeColor=#b85450;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="mfExport" target="nodePort">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="376" y="310"/>
+                            <mxPoint x="190" y="310"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e-mf-svc" value="リソース定義" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=open;dashed=1;dashPattern=8 4;strokeColor=#36752a;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="mfService" target="svc">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="footer" value="export-mapping.yaml のみではアプリは公開されない。service-nodeport.yaml のみでは kind ではホストの localhost:30599 に届きにくい。Deployment 等で app=hello-server の Pod が 8080 で待ち受ける前提とする。" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;fontColor=#333333;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="710" width="1000" height="44" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

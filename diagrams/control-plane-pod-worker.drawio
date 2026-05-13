@@ -1,0 +1,90 @@
+<mxfile host="65bd71144e">
+    <diagram name="control-plane-pod-worker" id="control-plane-pod-worker">
+        <mxGraphModel dx="516" dy="461" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="720" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="t1" value="コントロールプレーン・ワーカーノード・Pod・コンテナの関係（概念図）" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontStyle=1;fontSize=13;" parent="1" vertex="1">
+                    <mxGeometry x="40" y="20" width="720" height="28" as="geometry"/>
+                </mxCell>
+                <mxCell id="outer" value="Kubernetes クラスタ（論理）" style="swimlane;startSize=26;fillColor=#f8fafc;strokeColor=#475569;html=1;whiteSpace=wrap;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="40" y="56" width="900" height="580" as="geometry"/>
+                </mxCell>
+                <mxCell id="cpLane" value="コントロールプレーン（クラスタの制御・調整）" style="swimlane;startSize=28;fillColor=#e8f4fc;strokeColor=#6c8ebf;html=1;whiteSpace=wrap;fontStyle=1" parent="outer" vertex="1">
+                    <mxGeometry x="28" y="40" width="844" height="118" as="geometry"/>
+                </mxCell>
+                <mxCell id="api" value="kube-apiserver&#10;(API・オブジェクト保管の窓口)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontStyle=1" parent="cpLane" vertex="1">
+                    <mxGeometry x="12" y="48" width="200" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="sched" value="kube-scheduler&#10;(ノードへの Pod 割当)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" parent="cpLane" vertex="1">
+                    <mxGeometry x="312" y="48" width="200" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="ccm" value="kube-controller-manager 等&#10;(望ましい状態の収束)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;" parent="cpLane" vertex="1">
+                    <mxGeometry x="588" y="48" width="220" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-api-sched" value="一覧・協調" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=classic;strokeColor=#9db3c9;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="cpLane" source="api" target="sched" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-sched-ccm" value="調整" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=classic;strokeColor=#9db3c9;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="cpLane" source="sched" target="ccm" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="wnLane" value="ワーカーノード（例。Pod は常に 1 ノードに収まる）" style="swimlane;startSize=28;fillColor=#f0fdf4;strokeColor=#82b366;html=1;whiteSpace=wrap;fontStyle=1" parent="outer" vertex="1">
+                    <mxGeometry x="28" y="198" width="844" height="312" as="geometry"/>
+                </mxCell>
+                <mxCell id="kubelet" value="kubelet&#10;(Pod スペックに従いランタイムへ依頼)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontStyle=1" parent="wnLane" vertex="1">
+                    <mxGeometry x="36" y="48" width="240" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="proxy" value="kube-proxy&#10;(Service 等の転送)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" parent="wnLane" vertex="1">
+                    <mxGeometry x="352" y="48" width="200" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="cri" value="container runtime&#10;(containerd 等)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;" parent="wnLane" vertex="1">
+                    <mxGeometry x="630" y="48" width="202" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-klet-proxy" value="ノード上連携" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=classic;strokeColor=#82b366;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="wnLane" source="kubelet" target="proxy" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-proxy-cri" value="CRI 近傍" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=classic;strokeColor=#82b366;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="wnLane" source="proxy" target="cri" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="podA" value="Pod A（スケジュール最小単位）" style="swimlane;startSize=26;fillColor=#ffffff;strokeColor=#b85450;html=1;whiteSpace=wrap;fontStyle=1" parent="wnLane" vertex="1">
+                    <mxGeometry x="20" y="160" width="320" height="126" as="geometry"/>
+                </mxCell>
+                <mxCell id="c1" value="コンテナ 1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#b85450;" parent="podA" vertex="1">
+                    <mxGeometry x="6" y="46" width="108" height="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="c2" value="コンテナ 2&#10;（例: サイドカー）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fee2e2;strokeColor=#b85450;" parent="podA" vertex="1">
+                    <mxGeometry x="202" y="46" width="108" height="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-c1-c2" value="localhost 共有" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=9;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=classic;startArrow=classic;dashed=1;strokeColor=#b85450;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="podA" source="c1" target="c2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="podB" value="Pod B" style="swimlane;startSize=26;fillColor=#ffffff;strokeColor=#9673a6;html=1;whiteSpace=wrap;fontStyle=1" parent="wnLane" vertex="1">
+                    <mxGeometry x="352" y="180" width="200" height="106" as="geometry"/>
+                </mxCell>
+                <mxCell id="c3" value="コンテナ&#10;(1 Pod 1 コンテナも多い)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#efe6fc;strokeColor=#9673a6;" parent="podB" vertex="1">
+                    <mxGeometry x="52" y="46" width="108" height="52" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-klet-podA" value="Pod 単位で起動" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=2;endArrow=classic;strokeColor=#82b366;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" parent="wnLane" source="kubelet" target="podA" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-klet-podB" value="同上" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=2;endArrow=classic;strokeColor=#82b366;exitX=0.55;exitY=1;exitDx=0;exitDy=0;entryX=0.45;entryY=0;entryDx=0;entryDy=0;" parent="wnLane" source="kubelet" target="podB" edge="1">
+                    <mxGeometry x="-0.1864" relative="1" as="geometry">
+                        <mxPoint as="offset"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e-cri-podA" value="コンテナ実行" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=1;endArrow=classic;dashed=1;strokeColor=#666666;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0.92;entryY=0;entryDx=0;entryDy=0;" parent="wnLane" source="cri" target="podA" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="note1" value="※ ユーザーが kubectl で作るワークロード用 Pod は、原則としてワーカーノード上で動く。コントロールプレーン専用マシンのみの構成では、システム用 Pod はコントロールプレーン用ノード側に載ることがある（taints / 役割で区別）。" style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=11;fontColor=#334155;whiteSpace=wrap;spacing=4;" parent="outer" vertex="1">
+                    <mxGeometry x="28" y="524" width="844" height="44" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-sched-kubelet" value="割当情報の反映（スケジュール結果）" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=2;endArrow=classic;dashed=1;strokeColor=#2563eb;exitX=0.55;exitY=1;exitDx=0;exitDy=0;entryX=0.62;entryY=0;entryDx=0;entryDy=0;" parent="outer" source="sched" target="kubelet" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e-kubelet-api" value="状態報告・取得" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=2;endArrow=classic;dashed=1;strokeColor=#64748b;exitX=0.25;exitY=0;exitDx=0;exitDy=0;entryX=0.15;entryY=1;entryDx=0;entryDy=0;" parent="outer" source="kubelet" target="api" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>
