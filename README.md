@@ -53,9 +53,9 @@ kind delete cluster
 control-plane が Ready になるまでのログ例である。
 
 ```zsh
-shun@MacBook-Air k8s % kind get clusters
+$ kind get clusters
 No kind clusters found.
-shun@MacBook-Air k8s % kind create cluster --image=kindest/node:v1.29.0
+$ kind create cluster --image=kindest/node:v1.29.0
 Creating cluster "kind" ...
  ✓ Ensuring node image (kindest/node:v1.29.0) 🖼 
  ✓ Preparing nodes 📦  
@@ -69,9 +69,9 @@ You can now use your cluster with:
 kubectl cluster-info --context kind-kind
 
 Have a nice day! 👋
-shun@MacBook-Air k8s % kind get clusters
+$ kind get clusters
 kind
-shun@MacBook-Air k8s % kubectl get nodes
+$ kubectl get nodes
 NAME                 STATUS   ROLES           AGE   VERSION
 kind-control-plane   Ready    control-plane   33s   v1.29.0
 ```
@@ -81,14 +81,14 @@ kind-control-plane   Ready    control-plane   33s   v1.29.0
 `hello-server/myapp.yaml` を適用し、default 名前空間で Pod が Running になるまでのログ例である。
 
 ```zsh
-shun@MacBook-Air k8s % kubectl get pod --namespace default
+$ kubectl get pod --namespace default
 No resources found in default namespace.
-shun@MacBook-Air k8s % kubectl apply -f hello-server/myapp.yaml -n default
+$ kubectl apply -f hello-server/myapp.yaml -n default
 pod/myapp created
-shun@MacBook-Air k8s % kubectl get pod --namespace default
+$ kubectl get pod --namespace default
 NAME    READY   STATUS    RESTARTS   AGE
 myapp   1/1     Running   0          7s
-shun@MacBook-Air k8s %
+$
 ```
 
 NodePort をホストから試すための **kind の `extraPortMappings`** については

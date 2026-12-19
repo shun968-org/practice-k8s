@@ -25,5 +25,5 @@ metadata:
   name: nginx-secret
 type: Opaque
 stringData:
-  username: admin
-  password: admin123
+  username: "<YOUR_USERNAME>"
+  password: "<YOUR_PASSWORD>"
